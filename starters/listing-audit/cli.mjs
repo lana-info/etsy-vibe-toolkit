@@ -63,7 +63,8 @@ export function formatReport(audits) {
   lines.push('| # | Листинг | Оценка | Ошибок | Важного |', '|---|---|---|---|---|');
   for (const a of worst) {
     // Вертикальная черта внутри названия ломает Markdown-таблицу — экранируем.
-    const title = a.title.slice(0, 60).replace(/\|/g, '\\|');
+    const short = a.title.length > 60 ? `${a.title.slice(0, 59)}…` : a.title;
+    const title = short.replace(/\|/g, '\\|');
     lines.push(`| ${a.index} | ${title} | ${a.result.score} | ${a.result.stats.blockers} | ${a.result.stats.warnings} |`);
   }
 
@@ -80,7 +81,15 @@ export function formatReport(audits) {
 const isMain = process.argv[1] && process.argv[1].endsWith('cli.mjs');
 if (isMain) {
   const [, , inputPath = 'listings-example.csv', outputPath = 'report.md'] = process.argv;
-  const rows = parseCsv(readFileSync(inputPath, 'utf8'));
+  let raw;
+  try {
+    raw = readFileSync(inputPath, 'utf8');
+  } catch (error) {
+    console.error(`Не удалось прочитать файл «${inputPath}».`);
+    console.error('Проверьте путь и имя файла: запускать нужно из папки, где лежит CSV.');
+    process.exit(1);
+  }
+  const rows = parseCsv(raw);
   const audits = auditRows(rows);
   const report = formatReport(audits);
   writeFileSync(outputPath, report, 'utf8');
