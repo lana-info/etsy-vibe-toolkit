@@ -47,7 +47,9 @@
     <p class="note">
       Транзакция 6.5%, обработка платежа 3% + $0.25, листинг $0.20. Это примерные ставки для магазина в США.
       Проверьте свои в Etsy Seller Handbook и в отчётах платежей: они зависят от страны и способа оплаты.
-      Внешняя реклама — 12% или 15%, если вы в ней участвуете.
+      Внешняя реклама — 12% или 15%, если вы в ней участвуете; у Etsy есть потолок комиссии за заказ,
+      здесь он не учитывается. Целевую маржу выше 90% калькулятор не обещает: после комиссий и себестоимости
+      такая маржа обычно недостижима.
     </p>
   </details>
   <p class="note">Калькулятор не учитывает налоги, возвраты и скидки. Это следующий уровень точности, а не повод не считать.</p>
@@ -74,7 +76,9 @@ function input() {
 function render() {
   const base = input();
   const r = calculateNet(base);
-  const target = Number(document.getElementById('target').value) / 100;
+  const targetRaw = Number(document.getElementById('target').value) / 100;
+  const target = Math.min(Math.max(targetRaw, 0), 0.9);
+  const targetLabel = targetRaw > 0.9 ? 'максимум 90%' : `${Math.round(target * 100)}%`;
   const be = breakEvenPrice(base);
   const priceForTarget = priceForMargin(base, target);
   const fixed = 50;
@@ -91,7 +95,7 @@ function render() {
     </table>
     <table>
       <tr><td>Цена безубыточности</td><td>${money(be)}</td></tr>
-      <tr><td>Цена под маржу ${Math.round(target * 100)}%</td><td>${money(priceForTarget)}</td></tr>
+      <tr><td>Цена под маржу ${targetLabel}</td><td>${money(priceForTarget)}</td></tr>
       <tr><td>Заказов, чтобы отбить $${fixed} вложений</td><td>${Number.isFinite(ordersToCover(fixed, base)) ? ordersToCover(fixed, base) : 'не окупается'}</td></tr>
     </table>`;
 }

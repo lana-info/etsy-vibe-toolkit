@@ -30,6 +30,15 @@ test('отчёт содержит средний балл и таблицу', ()
   assert.match(report, /\| # \| Листинг \|/);
 });
 
+test('вертикальная черта в названии не ломает таблицу отчёта', () => {
+  const rows = parseCsv('title,description,tags,price\n"A | B | C",short,,5\n');
+  const report = formatReport(auditRows(rows));
+  const tableRow = report.split('\n').find((l) => l.startsWith('| 1 |'));
+  assert.ok(tableRow, 'строка с листингом есть в отчёте');
+  const columns = tableRow.split(/(?<!\\)\|/).filter((c) => c.trim() !== '');
+  assert.equal(columns.length, 5, `колонок: ${columns.length} в строке ${tableRow}`);
+});
+
 test('отчёт не падает на пустом наборе', () => {
   const report = formatReport([]);
   assert.match(report, /Листингов: 0/);

@@ -62,7 +62,9 @@ export function formatReport(audits) {
   const worst = [...audits].sort((a, b) => a.result.score - b.result.score);
   lines.push('| # | Листинг | Оценка | Ошибок | Важного |', '|---|---|---|---|---|');
   for (const a of worst) {
-    lines.push(`| ${a.index} | ${a.title.slice(0, 60)} | ${a.result.score} | ${a.result.stats.blockers} | ${a.result.stats.warnings} |`);
+    // Вертикальная черта внутри названия ломает Markdown-таблицу — экранируем.
+    const title = a.title.slice(0, 60).replace(/\|/g, '\\|');
+    lines.push(`| ${a.index} | ${title} | ${a.result.score} | ${a.result.stats.blockers} | ${a.result.stats.warnings} |`);
   }
 
   lines.push('', '## Что чинить в первую очередь', '');

@@ -4,7 +4,7 @@
 
 | # | Листинг | Оценка | Ошибок | Важного |
 |---|---|---|---|---|
-| 2 | BABY INVITE | BEST | BUY NOW | 76 | 0 | 3 |
+| 2 | BABY INVITE \| BEST \| BUY NOW | 76 | 0 | 3 |
 | 3 | Personalized Wooden Name Sign | 92 | 0 | 1 |
 | 1 | Watercolor Baby Shower Invitation Template, Editable Printab | 94 | 0 | 1 |
 
