@@ -30,7 +30,7 @@
 node cli.mjs listings-example.csv report.md
 ```
 
-CSV: колонки `title, description, tags, price`, теги через `|`. На выходе — отчёт в Markdown с таблицей и списком правок.
+CSV: колонки `title, description, tags, price`, теги через `|`. На выходе — отчёт в Markdown с таблицей и списком правок. Файл `report.md` в этой папке — как раз пример такого отчёта.
 
 ## Тесты
 

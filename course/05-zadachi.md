@@ -53,13 +53,14 @@
 ```
 мой-проект/
   PRD.md
-  AGENTS.md
   tasks/
     01-start.md
     02-proverka-nazvaniya.md
     03-proverka-tegov.md
   index.html
 ```
+
+`AGENTS.md` из урока 9 появится в корне позже — пока его нет, и это нормально.
 
 ## Готово, если
 
