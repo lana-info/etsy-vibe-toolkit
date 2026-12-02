@@ -1,0 +1,9 @@
+{
+  "name": "listing-audit",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Офлайн-проверка листинга Etsy по названию, тегам и описанию",
+  "scripts": {
+    "test": "node --test *.test.mjs"
+  }
+}

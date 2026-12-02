@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Проверка листинга Etsy — офлайн-аудит</title>
+<style>
+  :root { --ink:#1c1b1a; --muted:#6b6863; --line:#e6e2db; --bg:#fbf9f6; --accent:#3a6a54; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:24px 16px 64px; background:var(--bg); color:var(--ink);
+         font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif; }
+  .wrap { max-width: 760px; margin: 0 auto; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  .lead { color: var(--muted); margin: 0 0 24px; }
+  label { display:block; font-weight:600; margin: 18px 0 6px; }
+  .hint { font-weight:400; color: var(--muted); font-size: 13px; }
+  input, textarea { width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:10px;
+                    background:#fff; font: inherit; color: inherit; }
+  textarea { min-height: 120px; resize: vertical; }
+  .row { display:flex; gap:12px; flex-wrap: wrap; }
+  .row > div { flex: 1 1 180px; }
+  .actions { display:flex; gap:12px; margin-top: 22px; flex-wrap: wrap; }
+  button { font: inherit; padding: 11px 18px; border-radius: 10px; border: 1px solid var(--accent);
+           background: var(--accent); color:#fff; cursor:pointer; }
+  button.secondary { background:#fff; color: var(--accent); }
+  button:hover { filter: brightness(1.05); }
+  #result { margin-top: 28px; }
+  .score { display:flex; align-items: baseline; gap: 12px; }
+  .score b { font-size: 44px; line-height:1; }
+  .grade { color: var(--muted); }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin-top:12px; }
+  .sev { font-size:12px; text-transform:uppercase; letter-spacing:.04em; font-weight:700; }
+  .blocker .sev { color:#a02d2d; } .warning .sev { color:#9a6b12; } .hint .sev { color: var(--muted); }
+  .card p { margin:6px 0 0; }
+  .fix { color: var(--muted); }
+  .ok { color: var(--accent); font-weight:600; }
+  footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Проверка листинга Etsy</h1>
+  <p class="lead">Работает в браузере без интернета и без ключей. Ничего никуда не отправляется.</p>
+
+  <label for="title">Название <span class="hint">до 140 символов</span></label>
+  <input id="title" maxlength="400" placeholder="Watercolor Baby Shower Invitation Template, Editable Printable" />
+
+  <label for="tags">Теги <span class="hint">по одному в строке, до 13 тегов, каждый до 20 символов</span></label>
+  <textarea id="tags" placeholder="baby shower invite&#10;watercolor invite&#10;editable template"></textarea>
+
+  <label for="description">Описание</label>
+  <textarea id="description" placeholder="Что это, для кого, что входит, формат и размер файлов…"></textarea>
+
+  <div class="row">
+    <div>
+      <label for="price">Цена, $ <span class="hint">для проверки заполненности</span></label>
+      <input id="price" type="number" min="0" step="0.01" placeholder="6" />
+    </div>
+  </div>
+
+  <div class="actions">
+    <button id="run">Проверить листинг</button>
+    <button id="example" class="secondary" type="button">Заполнить примером</button>
+    <button id="copy" class="secondary" type="button">Скопировать отчёт</button>
+  </div>
+
+  <div id="result"></div>
+
+  <footer>
+    Лимиты Etsy (140 символов в названии, 13 тегов, 20 символов в теге) — из Seller Handbook.
+    Инструмент проверяет текст, но не фото и не соответствие товару: это смотрите глазами.
+  </footer>
+</div>
+
+<script src="./audit.js"></script>
+<script>
+const { auditListing } = window.EtsyAudit;
+
+const $ = (id) => document.getElementById(id);
+const example = {
+  title: 'Watercolor Baby Shower Invitation Template, Editable Printable, Instant Download',
+  tags: ['baby shower invite', 'watercolor invite', 'editable template', 'printable invite',
+    'instant download', 'baby shower', 'girl baby shower', 'boy baby shower',
+    'canva template', 'shower invitation', 'digital invite', 'baby party', '5x7 invite'],
+  description: 'Watercolor baby shower invitation you can edit in Canva and print at home. ' +
+    'What you get: one PDF with an edit link, one JPG for mobile invites, one PDF print sheet. ' +
+    'Size 5x7 inch, resolution 300 dpi, format A2 and US Letter. Edit the text, save and print. ' +
+    'No printed item is shipped. If you need another size or wording, write to me before ordering.',
+  price: 6,
+};
+
+function readForm() {
+  return {
+    title: $('title').value,
+    tags: $('tags').value.split('\n').map((t) => t.trim()).filter(Boolean),
+    description: $('description').value,
+    price: $('price').value,
+  };
+}
+
+let lastReport = '';
+
+function render(r) {
+  const items = r.findings.map((f) => `
+    <div class="card ${f.severity}">
+      <span class="sev">${f.severity === 'blocker' ? 'ошибка' : f.severity === 'warning' ? 'важно' : 'подсказка'}</span>
+      <p>${f.message}</p>
+      <p class="fix">→ ${f.fix}</p>
+    </div>`).join('');
+
+  $('result').innerHTML = `
+    <div class="score"><b>${r.score}</b><div class="grade">из 100 · ${r.grade}</div></div>
+    ${r.findings.length === 0 ? '<div class="card"><p class="ok">Блокеров и замечаний нет. Можно публиковать.</p></div>' : items}
+    <p class="hint">Проверено: название ${r.stats.titleLength} симв., тегов ${r.stats.tagsCount}, описание ${r.stats.descriptionLength} симв.</p>
+    <p class="hint">Ошибок: ${r.stats.blockers}, важного: ${r.stats.warnings}, подсказок: ${r.stats.hints}.</p>`;
+
+  lastReport = [`Оценка: ${r.score}/100 (${r.grade})`,
+    ...r.findings.map((f) => `- [${f.severity}] ${f.message} → ${f.fix}`)].join('\n');
+}
+
+$('run').addEventListener('click', () => render(auditListing(readForm())));
+$('example').addEventListener('click', () => {
+  $('title').value = example.title;
+  $('tags').value = example.tags.join('\n');
+  $('description').value = example.description;
+  $('price').value = example.price;
+  render(auditListing(example));
+});
+$('copy').addEventListener('click', async () => {
+  if (!lastReport) return;
+  try { await navigator.clipboard.writeText(lastReport); $('copy').textContent = 'Скопировано'; }
+  catch { $('copy').textContent = 'Не вышло, выделите текст вручную'; }
+  setTimeout(() => { $('copy').textContent = 'Скопировать отчёт'; }, 1800);
+});
+</script>
+</body>
+</html>

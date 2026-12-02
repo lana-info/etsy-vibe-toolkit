@@ -1,0 +1,9 @@
+{
+  "name": "etsy-vibe-toolkit",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Готовые инструменты и промпты для курса «Вайбкодинг для продавцов Etsy»",
+  "scripts": {
+    "test": "node --test starters/*/*.test.mjs"
+  }
+}

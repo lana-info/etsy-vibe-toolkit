@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Экономика листинга Etsy — калькулятор</title>
+<style>
+  :root { --ink:#1c1b1a; --muted:#6b6863; --line:#e6e2db; --bg:#fbf9f6; --accent:#3a6a54; --bad:#a02d2d; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:24px 16px 64px; background:var(--bg); color:var(--ink);
+         font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif; }
+  .wrap { max-width: 760px; margin: 0 auto; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  .lead { color: var(--muted); margin: 0 0 22px; }
+  label { display:block; font-weight:600; margin: 14px 0 6px; font-size: 14px; }
+  input { width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:#fff; font:inherit; }
+  .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 4px 16px; }
+  .out { background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px; margin-top:22px; }
+  .big { font-size: 34px; font-weight: 700; line-height:1.1; }
+  .neg { color: var(--bad); }
+  table { width:100%; border-collapse: collapse; margin-top: 10px; font-size: 15px; }
+  td { padding: 6px 0; border-bottom: 1px dashed var(--line); }
+  td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+  .note { color: var(--muted); font-size: 13px; margin-top: 10px; }
+  details { margin-top: 18px; }
+  summary { cursor: pointer; color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Экономика листинга</h1>
+  <p class="lead">Сколько реально остаётся с заказа после комиссий, рекламы и вашей себестоимости.</p>
+
+  <div class="grid">
+    <div><label for="price">Цена товара, $</label><input id="price" type="number" step="0.01" value="20" /></div>
+    <div><label for="shippingCharged">Доставка, которую платит покупатель, $</label><input id="shippingCharged" type="number" step="0.01" value="0" /></div>
+    <div><label for="shippingCost">Сколько доставка стоит вам, $</label><input id="shippingCost" type="number" step="0.01" value="0" /></div>
+    <div><label for="productCost">Себестоимость (материалы, печать, файлы), $</label><input id="productCost" type="number" step="0.01" value="5" /></div>
+    <div><label for="offsite">Внешняя реклама, % (0 / 12 / 15)</label><input id="offsite" type="number" step="1" value="0" /></div>
+    <div><label for="target">Целевая маржа, % от оборота</label><input id="target" type="number" step="1" value="30" /></div>
+  </div>
+
+  <div class="out" id="out"></div>
+
+  <details>
+    <summary>Ставки, которые заложены</summary>
+    <p class="note">
+      Транзакция 6.5%, обработка платежа 3% + $0.25, листинг $0.20. Это примерные ставки для магазина в США.
+      Проверьте свои в Etsy Seller Handbook и в отчётах платежей: они зависят от страны и способа оплаты.
+      Внешняя реклама — 12% или 15%, если вы в ней участвуете.
+    </p>
+  </details>
+  <p class="note">Калькулятор не учитывает налоги, возвраты и скидки. Это следующий уровень точности, а не повод не считать.</p>
+</div>
+
+<script src="./calc.js"></script>
+<script>
+const { calculateNet, breakEvenPrice, priceForMargin, ordersToCover } = window.EtsyMargin;
+
+const ids = ['price', 'shippingCharged', 'shippingCost', 'productCost', 'offsite', 'target'];
+const money = (n) => `${n.toFixed(2)} $`;
+
+function input() {
+  const offsite = Number(document.getElementById('offsite').value) / 100;
+  return {
+    price: Number(document.getElementById('price').value),
+    shippingCharged: Number(document.getElementById('shippingCharged').value),
+    shippingCost: Number(document.getElementById('shippingCost').value),
+    productCost: Number(document.getElementById('productCost').value),
+    rates: { offsiteAds: Number.isFinite(offsite) ? offsite : 0 },
+  };
+}
+
+function render() {
+  const base = input();
+  const r = calculateNet(base);
+  const target = Number(document.getElementById('target').value) / 100;
+  const be = breakEvenPrice(base);
+  const priceForTarget = priceForMargin(base, target);
+  const fixed = 50;
+
+  document.getElementById('out').innerHTML = `
+    <div class="big ${r.net < 0 ? 'neg' : ''}">${money(r.net)}</div>
+    <div class="note">чистыми с одного заказа · маржа ${r.marginPct}% от оборота ${money(r.gross)}</div>
+    <table>
+      <tr><td>Комиссия за транзакцию</td><td>−${money(r.fees.transaction)}</td></tr>
+      <tr><td>Обработка платежа</td><td>−${money(r.fees.payment)}</td></tr>
+      <tr><td>Внешняя реклама</td><td>−${money(r.fees.offsite)}</td></tr>
+      <tr><td>Плата за листинг</td><td>−${money(r.fees.listing)}</td></tr>
+      <tr><td>Себестоимость и доставка</td><td>−${money(r.costs)}</td></tr>
+    </table>
+    <table>
+      <tr><td>Цена безубыточности</td><td>${money(be)}</td></tr>
+      <tr><td>Цена под маржу ${Math.round(target * 100)}%</td><td>${money(priceForTarget)}</td></tr>
+      <tr><td>Заказов, чтобы отбить $${fixed} вложений</td><td>${Number.isFinite(ordersToCover(fixed, base)) ? ordersToCover(fixed, base) : 'не окупается'}</td></tr>
+    </table>`;
+}
+
+ids.forEach((id) => document.getElementById(id).addEventListener('input', render));
+render();
+</script>
+</body>
+</html>

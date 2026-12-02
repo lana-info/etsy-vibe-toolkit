@@ -1,0 +1,9 @@
+{
+  "name": "margin-calc",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Калькулятор экономики листинга Etsy",
+  "scripts": {
+    "test": "node --test *.test.mjs"
+  }
+}

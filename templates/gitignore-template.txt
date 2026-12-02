@@ -1,0 +1,18 @@
+# Что не попадает в git
+.env
+.env.*
+!.env.example
+
+# Зависимости
+node_modules/
+
+# Служебное
+*.log
+.DS_Store
+Thumbs.db
+
+# Личные данные и выгрузки
+uploads/
+exports/
+*.csv
+!starters/listing-audit/listings-example.csv
