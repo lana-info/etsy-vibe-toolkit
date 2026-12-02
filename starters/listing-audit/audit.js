@@ -57,6 +57,14 @@ function countBy(list) {
   return map;
 }
 
+// Экранирование для вставки текста в HTML: название листинга — это пользовательский
+// ввод, и тег вида <img onerror=...> не должен исполняться в интерфейсе.
+function escapeHtml(value) {
+  return String(value == null ? '' : value).replace(/[&<>"']/g, (ch) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  }[ch]));
+}
+
 function isUpperWord(word) {
   return word.length > 2 && word === word.toUpperCase() && /\p{L}/u.test(word);
 }
@@ -213,5 +221,5 @@ function auditListing(listing = {}) {
   };
 }
 
-return { auditListing, LIMITS };
+return { auditListing, LIMITS, escapeHtml };
 });

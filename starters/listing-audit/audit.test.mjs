@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import auditModule from './audit.js';
 
-const { auditListing, LIMITS } = auditModule;
+const { auditListing, LIMITS, escapeHtml } = auditModule;
 
 const goodListing = {
   title: 'Watercolor Baby Shower Invitation Template, Editable Printable, Instant Download',
@@ -110,6 +110,15 @@ test('находки отсортированы: сначала блокеры',
   const firstBlocker = r.findings.findIndex((f) => f.severity === 'blocker');
   const lastHint = r.findings.map((f) => f.severity).lastIndexOf('hint');
   if (firstBlocker !== -1 && lastHint !== -1) assert.ok(firstBlocker < lastHint);
+});
+
+test('HTML из пользовательского текста экранируется', () => {
+  assert.equal(
+    escapeHtml('<img src=x onerror=alert(1)>'),
+    '&lt;img src=x onerror=alert(1)&gt;',
+  );
+  assert.equal(escapeHtml('a & b "c" \'d\''), 'a &amp; b &quot;c&quot; &#39;d&#39;');
+  assert.equal(escapeHtml(null), '');
 });
 
 test('оценка не выходит за 0..100', () => {

@@ -20,7 +20,7 @@
   .neg { color: var(--bad); }
   table { width:100%; border-collapse: collapse; margin-top: 10px; font-size: 15px; }
   td { padding: 6px 0; border-bottom: 1px dashed var(--line); }
-  td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+  td:last-child { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .note { color: var(--muted); font-size: 13px; margin-top: 10px; }
   details { margin-top: 18px; }
   summary { cursor: pointer; color: var(--accent); }
@@ -49,7 +49,8 @@
       Проверьте свои в Etsy Seller Handbook и в отчётах платежей: они зависят от страны и способа оплаты.
       Внешняя реклама — 12% или 15%, если вы в ней участвуете; у Etsy есть потолок комиссии за заказ,
       здесь он не учитывается. Целевую маржу выше 90% калькулятор не обещает: после комиссий и себестоимости
-      такая маржа обычно недостижима.
+      такая маржа обычно недостижима. Ставки заданы для магазина в США — если вы продаёте из другой страны,
+      попросите агента поменять их в `calc.js`.
     </p>
   </details>
   <p class="note">Калькулятор не учитывает налоги, возвраты и скидки. Это следующий уровень точности, а не повод не считать.</p>
@@ -63,18 +64,24 @@ const ids = ['price', 'shippingCharged', 'shippingCost', 'productCost', 'offsite
 const money = (n) => `${n.toFixed(2)} $`;
 
 function input() {
+  const num = (id) => Math.max(0, Number(document.getElementById(id).value) || 0);
   const offsite = Number(document.getElementById('offsite').value) / 100;
   return {
-    price: Number(document.getElementById('price').value),
-    shippingCharged: Number(document.getElementById('shippingCharged').value),
-    shippingCost: Number(document.getElementById('shippingCost').value),
-    productCost: Number(document.getElementById('productCost').value),
-    rates: { offsiteAds: Number.isFinite(offsite) ? offsite : 0 },
+    price: num('price'),
+    shippingCharged: num('shippingCharged'),
+    shippingCost: num('shippingCost'),
+    productCost: num('productCost'),
+    rates: { offsiteAds: Number.isFinite(offsite) ? Math.max(0, offsite) : 0 },
   };
 }
 
 function render() {
   const base = input();
+  if (!(base.price > 0)) {
+    document.getElementById('out').innerHTML =
+      '<div class="big">—</div><div class="note">Введите цену больше нуля: без неё считать нечего.</div>';
+    return;
+  }
   const r = calculateNet(base);
   const targetRaw = Number(document.getElementById('target').value) / 100;
   const target = Math.min(Math.max(targetRaw, 0), 0.9);

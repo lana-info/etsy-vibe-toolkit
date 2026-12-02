@@ -74,7 +74,7 @@
 
 <script src="./audit.js"></script>
 <script>
-const { auditListing } = window.EtsyAudit;
+const { auditListing, escapeHtml } = window.EtsyAudit;
 
 const $ = (id) => document.getElementById(id);
 const example = {
@@ -102,15 +102,15 @@ let lastReport = '';
 
 function render(r) {
   const items = r.findings.map((f) => `
-    <div class="card ${f.severity}">
+    <div class="card ${escapeHtml(f.severity)}">
       <span class="sev">${f.severity === 'blocker' ? 'ошибка' : f.severity === 'warning' ? 'важно' : 'подсказка'}</span>
-      <p>${f.message}</p>
-      <p class="fix">→ ${f.fix}</p>
+      <p>${escapeHtml(f.message)}</p>
+      <p class="fix">→ ${escapeHtml(f.fix)}</p>
     </div>`).join('');
 
   $('result').innerHTML = `
     <div class="score"><b>${r.score}</b><div class="grade">из 100 · ${r.grade}</div></div>
-    ${r.findings.length === 0 ? '<div class="card"><p class="ok">Блокеров и замечаний нет. Можно публиковать.</p></div>' : items}
+    ${r.findings.length === 0 ? '<div class="card"><p class="ok">Текст в порядке: лимиты и структура соблюдены. Фотографии, соответствие товару и спрос проверяйте сами — инструмент этого не видит.</p></div>' : items}
     <p class="hint">Проверено: название ${r.stats.titleLength} симв., тегов ${r.stats.tagsCount}, описание ${r.stats.descriptionLength} симв.</p>
     <p class="hint">Ошибок: ${r.stats.blockers}, важного: ${r.stats.warnings}, подсказок: ${r.stats.hints}.</p>`;
 

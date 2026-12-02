@@ -14,5 +14,3 @@ Thumbs.db
 # Личные данные и выгрузки
 uploads/
 exports/
-*.csv
-!starters/listing-audit/listings-example.csv
